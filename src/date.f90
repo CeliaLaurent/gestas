@@ -1,7 +1,7 @@
 
 !--------------------------------------------------------------------------
 !
-!    Copyright (C) 2016,2019  Georg Umgiesser
+!    Copyright (C) 2021  Georg Umgiesser
 !
 !    This file is part of SHYFEM.
 !

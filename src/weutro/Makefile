@@ -11,6 +11,7 @@ DIR = weutro
 
 LIBNAME = $(DIR)
 LIBDIR  = .
+BINDIR  = ../../bin
 
 LIB = $(LIBDIR)/lib$(LIBNAME).a
 
@@ -42,6 +43,9 @@ lib:    $(LIB) nothing
 
 $(LIB): $(MOD) $(OBJ)
 	ar rvs $(LIB) $(MOD) $(OBJ)
+
+compare:
+	$(BINDIR)/compare_weutro.sh
 
 clean:
 	-rm -f *.o *.mod a.out

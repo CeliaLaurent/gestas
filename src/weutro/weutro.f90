@@ -1,6 +1,7 @@
 
 !--------------------------------------------------------------------------
 !
+!    Copyright (C) 1990  WASP4
 !    Copyright (C) 2000,2002-2004,2006,2010,2012,2015-2016  Georg Umgiesser
 !    Copyright (C) 2018-2019  Georg Umgiesser
 !    Copyright (C) 2002-2004,2013-2014,2016  Donata Melaku Canu
@@ -24,6 +25,14 @@
 !    If not, see <http://www.gnu.org/licenses/>.
 !
 !    Contributions to this file can be found below in the revision log.
+!
+!    Parts of this file have been adapted from WASP4 (rev. February 1990).
+!    Original documentation can be found here:
+!
+!    Ambrose, R.B., Jr., Wool, T.A., Connolly, J.P, Schanz, R.W. 1988.
+!    WASP4, A Hydrodynamic and Water Quality Model - Model Theory, 
+!    User's Manual, and Programmer's Guide. EPA/600/3-87-039.
+!    Technical Report. U.S. Environmental Protection Agency, Athens, GA.
 !
 !--------------------------------------------------------------------------
 
@@ -454,25 +463,16 @@
         real c(nstate)          !state variable [mg/L] == [g/m**3]
         real loads(nstate)      !loading for c [g/(m**3 day)]
 
-	logical bdebug
-	integer i
+	logical, save :: blimit = .true.
         real cold(nstate)       !old state variable (for diagnostic purpose)
         real cds(nstate)        !source term (right hand side) [g/day]
 
-	bdebug = ( id == 1001 )
-	bdebug = .false.
-
         call source(id,t,vel,uws,stp,sal,vol,depth,qss,c,cds)
-	if( bdebug ) write(6,*) '----------',t,dt,vol
-	if( bdebug ) write(6,*) 'after source: ',(cds(i),i=1,nstate,3)
         call load0d(cds,loads,vol)
-	if( bdebug ) write(6,*) 'after load: ',(cds(i),i=1,nstate,3)
         call euler(nstate,dt,vol,c,cold,cds)
-	where( c <= 0. ) c = 1.e-5
+	if( blimit ) where( c <= 0. ) c = 1.e-5
         call eutro_check(id,nstate,t,dt,vel,stp,sal,qss,vol,depth &
      &          ,c,cold,cds,loads)
-	if( bdebug ) write(6,*) 'cold: ',(cold(i),i=1,nstate,3)
-	if( bdebug ) write(6,*) 'cnew: ',(c(i),i=1,nstate,3)
 
         end
 
@@ -1920,9 +1920,8 @@
 
       real tday,aux
 
-      real t_old,iinst_old
-      save t_old,iinst_old
-      data t_old,iinst_old /0.,0./      !hope we are not in Antarktic
+      real, save :: t_old = 0.
+      real, save :: iinst_old = 0.
 
       if( t .eq. t_old ) then            !if for same daytime we are done
         iinst = iinst_old

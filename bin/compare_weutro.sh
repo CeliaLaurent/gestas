@@ -4,20 +4,25 @@
 #
 #-------------------------------------------------------
 
-compdir="$HOME/shyfem/src/contrib/ecological/weutro"
-utildir="$HOME/shyfem/src/utils/shyutilmpi"
+shybase="$HOME/shyfem"
+compdir="$shybase/src/contrib/ecological/weutro"
+utildir="$shybase/src/utils/shyutilmpi"
 
-files=$( ls *.f90 )
+. $shybase/bin/colors.sh
+
+files=$( ls *.f90 *.h )
 
 for file in $files
 do
-  echo $file
+  #echo $file
   dir=$compdir
   [ $file = "shympi_fake.f90" ] && continue
   [ $file = "writevars.f90" ] && dir=$utildir
-  cmp $dir/$file $file
+  cmp $dir/$file $file > /dev/null
   if [ $? -ne 0 ]; then
-    tkdiff $dir/$file $file
+    echo "${red}$file differing...${normal}"
+  else
+    echo "${green}$file ok...${normal}"
   fi
 done
 

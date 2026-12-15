@@ -16,6 +16,7 @@ DIR = gestas
 MAKEFLAGS += --no-print-directory
 
 FEMBIN = $(HOME)/shyfem/bin
+BINDIR = ../bin
 MAKEDEPEND = $(FEMBIN)/mkdp.pl
 MODDIR = .
 
@@ -80,8 +81,11 @@ EXES_BFM = bfm_util test_bfm boxcompare
 
 #-----------------------------------------------------------
 
-default: weutro aquabc bfm $(EXES)
+default: weutro aquabc bfm $(EXES) links
 #default: $(LIB) $(EXES)
+
+links:
+	@$(FEMBIN)/symlink $(BINDIR) $(EXES)
 
 all: default
 
@@ -120,12 +124,16 @@ simplediff: simplediff.o
 
 #-----------------------------------------------------------
 
+compare:
+	$(BINDIR)/compare_main.sh
+	cd weutro; make compare
+
 depend:
 	@$(MAKEDEPEND) -moddir=$(MODDIR) *.f
 
 #-----------------------------------------------------------
 
-clean:
+clean: cleanlinks
 	-rm -f a.out
 	-rm -f $(EXES) $(EXES_BFM)
 	-rm -f *.o
@@ -133,6 +141,9 @@ clean:
 	-rm -f ggg hhh
 	-rm -f *.tmp *.bak
 	$(FEMBIN)/recursivemake $@ $(SUBDIRS)
+
+cleanlinks:
+	@$(FEMBIN)/symlink -remove $(BINDIR) $(EXES)
 
 cleanall: clean
 	-rm -f $(DIR)*.zip

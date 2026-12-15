@@ -1,7 +1,7 @@
 
 !--------------------------------------------------------------------------
 !
-!    Copyright (C) 2021  Georg Umgiesser
+!    Copyright (C) 2021,2026  Georg Umgiesser
 !
 !    This file is part of SHYFEM.
 !
@@ -88,7 +88,7 @@
         private
 
         logical, save :: bdebug = .false.
-        integer, parameter :: ndim = 300
+        integer, parameter :: ndim = 50
 	integer, save :: idfill = 0
         double precision :: atime0_general          !general reference time
 
